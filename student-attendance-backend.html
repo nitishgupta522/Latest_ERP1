@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Attendance System - CampusConnect</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #2a2a4a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00d4ff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .backend-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #0f3460;
+            border-radius: 20px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff4757;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: #00f5a0;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem 1rem;
+            background: #0f3460;
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #00d4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0a0a0f;
+            font-weight: bold;
+        }
+
+        /* Main Container */
+        .container {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Attendance Card */
+        .attendance-card {
+            background: rgba(22, 33, 62, 0.8);
+            border: 1px solid #2a2a4a;
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .attendance-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .attendance-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #00d4ff;
+        }
+
+        .attendance-header p {
+            color: #b8bcc8;
+        }
+
+        /* Status Section */
+        .status-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-card {
+            background: #0f3460;
+            border: 1px solid #2a2a4a;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .status-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-icon.success {
+            color: #00f5a0;
+        }
+
+        .status-icon.warning {
+            color: #ffa500;
+        }
+
+        .status-icon.error {
+            color: #ff4757;
+        }
+
+        .status-icon.info {
+            color: #00d4ff;
+        }
+
+        .status-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .status-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        /* Camera Section */
+        .camera-section {
+            background: #0f3460;
+            border: 1px solid #2a2a4a;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 2rem;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #videoElement {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .face-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 3px solid #00d4ff;
+            border-radius: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(0, 212, 255, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 212, 255, 0);
+            }
+        }
+
+        .scanning-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+            animation: scan 2s linear infinite;
+            display: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .recognition-result {
+            text-align: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #16213e;
+            border-radius: 10px;
+            border: 1px solid #2a2a4a;
+            display: none;
+        }
+
+        .recognition-result.success {
+            border-color: #00f5a0;
+            background: rgba(0, 245, 160, 0.1);
+        }
+
+        .recognition-result.error {
+            border-color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        /* Control Buttons */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #0a0a0f;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00f5a0 0%, #00cc80 100%);
+            color: #0a0a0f;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            color: #0a0a0f;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Location Status */
+        .location-status {
+            background: #0f3460;
+            border: 1px solid #2a2a4a;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .location-icon {
+            font-size: 2rem;
+            color: #ffa500;
+        }
+
+        .location-info {
+            flex: 1;
+        }
+
+        .location-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .location-details {
+            color: #b8bcc8;
+            font-size: 0.9rem;
+        }
+
+        /* Attendance Stats */
+        .stats-section {
+            background: #0f3460;
+            border: 1px solid #2a2a4a;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #16213e;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #b8bcc8;
+            font-size: 0.9rem;
+        }
+
+        /* Attendance History */
+        .history-section {
+            background: #0f3460;
+            border: 1px solid #2a2a4a;
+            border-radius: 15px;
+            padding: 2rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .history-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .history-item {
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-date {
+            color: #b8bcc8;
+            font-size: 0.9rem;
+        }
+
+        .history-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-present {
+            background: rgba(0, 245, 160, 0.1);
+            color: #00f5a0;
+        }
+
+        .status-absent {
+            background: rgba(255, 71, 87, 0.1);
+            color: #ff4757;
+        }
+
+        .status-late {
+            background: rgba(255, 165, 0, 0.1);
+            color: #ffa500;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .notification.success {
+            background: #00f5a0;
+            color: #0a0a0f;
+        }
+
+        .notification.error {
+            background: #ff4757;
+            color: #ffffff;
+        }
+
+        .notification.warning {
+            background: #ffa500;
+            color: #0a0a0f;
+        }
+
+        .notification.info {
+            background: #00d4ff;
+            color: #0a0a0f;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ffffff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .status-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            CampusConnect
+        </div>
+        <div class="backend-status">
+            <div class="status-indicator" id="backendIndicator"></div>
+            <span id="backendStatus">Checking Backend...</span>
+        </div>
+        <div class="user-info">
+            <div class="user-avatar">ST</div>
+            <span>Student User</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Attendance Card -->
+        <div class="attendance-card">
+            <div class="attendance-header">
+                <h1><i class="fas fa-camera"></i> AI Attendance System</h1>
+                <p>Mark your attendance using face recognition and location verification</p>
+            </div>
+
+            <!-- Status Section -->
+            <div class="status-section">
+                <div class="status-card">
+                    <div class="status-icon info">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="status-title">Student ID</div>
+                    <div class="status-value">STU001</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-icon warning">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="status-title">Location</div>
+                    <div class="status-value" id="locationStatus">Checking...</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-icon success">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="status-title">Camera</div>
+                    <div class="status-value" id="cameraStatus">Ready</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-icon info">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="status-title">Time</div>
+                    <div class="status-value" id="currentTime">--:--</div>
+                </div>
+            </div>
+
+            <!-- Location Status -->
+            <div class="location-status" id="locationStatusCard">
+                <div class="location-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="location-info">
+                    <div class="location-title">Location Verification</div>
+                    <div class="location-details" id="locationDetails">Checking your location...</div>
+                </div>
+            </div>
+
+            <!-- Camera Section -->
+            <div class="camera-section">
+                <div class="camera-container">
+                    <video id="videoElement" autoplay></video>
+                    <div class="camera-overlay">
+                        <div class="face-frame"></div>
+                        <div class="scanning-line" id="scanningLine"></div>
+                    </div>
+                </div>
+
+                <div class="recognition-result" id="recognitionResult">
+                    <div id="recognitionMessage"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="startCameraBtn" onclick="startCamera()">
+                        <i class="fas fa-video"></i> Start Camera
+                    </button>
+                    <button class="btn btn-success" id="markAttendanceBtn" onclick="markAttendance()" disabled>
+                        <i class="fas fa-check-circle"></i> Mark Attendance
+                    </button>
+                    <button class="btn btn-warning" id="stopCameraBtn" onclick="stopCamera()" disabled>
+                        <i class="fas fa-stop"></i> Stop Camera
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attendance Stats -->
+            <div class="stats-section">
+                <h3 style="text-align: center; margin-bottom: 1.5rem; color: #ffffff;">Your Attendance Statistics</h3>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalDays">0</div>
+                        <div class="stat-label">Total Days</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="presentDays">0</div>
+                        <div class="stat-label">Present</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="lateDays">0</div>
+                        <div class="stat-label">Late</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="attendanceRate">0%</div>
+                        <div class="stat-label">Attendance Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance History -->
+            <div class="history-section">
+                <div class="history-header">
+                    <h3 class="history-title">Recent Attendance</h3>
+                    <button class="btn btn-primary" onclick="refreshHistory()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- History items will be added here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Global variables
+        const BACKEND_URL = 'http://localhost:5000';
+        let videoStream = null;
+        let currentLocation = null;
+        let isProcessing = false;
+        let backendConnected = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Check user session
+            let currentUser = null;
+            if (window.Auth && typeof Auth.getCurrentUser === 'function') {
+                currentUser = Auth.getCurrentUser();
+            }
+            if (!currentUser) {
+                currentUser = localStorage.getItem('currentUser');
+                if (currentUser) {
+                    try { currentUser = JSON.parse(currentUser); } catch (_) { currentUser = null; }
+                }
+            }
+            if (!currentUser || currentUser.role !== 'student') {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Update user info
+            document.querySelector('.user-info span').textContent = currentUser.fullName;
+
+            // Check backend connection
+            checkBackendConnection();
+
+            // Start location tracking
+            startLocationTracking();
+
+            // Update time
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            // Load attendance data
+            loadAttendanceData();
+        }
+
+        async function checkBackendConnection() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/health`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    backendConnected = true;
+                    updateBackendStatus(true, data.message);
+                    console.log('Backend connected:', data);
+                } else {
+                    backendConnected = false;
+                    updateBackendStatus(false, 'Backend error');
+                }
+            } catch (error) {
+                backendConnected = false;
+                updateBackendStatus(false, 'Backend offline');
+                console.log('Backend connection failed:', error);
+            }
+        }
+
+        function updateBackendStatus(connected, message) {
+            const indicator = document.getElementById('backendIndicator');
+            const status = document.getElementById('backendStatus');
+            
+            if (connected) {
+                indicator.classList.add('connected');
+                status.textContent = 'Backend Connected';
+            } else {
+                indicator.classList.remove('connected');
+                status.textContent = message;
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+
+        function startLocationTracking() {
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        currentLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        verifyLocationWithBackend();
+                    },
+                    (error) => {
+                        console.error('Location error:', error);
+                        updateLocationStatus('Location access denied', 'error');
+                    }
+                );
+
+                // Watch position for real-time updates
+                navigator.geolocation.watchPosition(
+                    (position) => {
+                        currentLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        verifyLocationWithBackend();
+                    },
+                    (error) => {
+                        console.error('Location watch error:', error);
+                    }
+                );
+            } else {
+                updateLocationStatus('Geolocation not supported', 'error');
+            }
+        }
+
+        async function verifyLocationWithBackend() {
+            if (!currentLocation || !backendConnected) return;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/verify-location`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        lat: currentLocation.lat,
+                        lng: currentLocation.lng
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.is_within_campus) {
+                        updateLocationStatus(`Within campus (${Math.round(result.distance)}m)`, 'success');
+                        document.getElementById('locationStatus').textContent = 'Within Campus';
+                        document.getElementById('locationStatus').style.color = '#00f5a0';
+                    } else {
+                        updateLocationStatus(`Outside campus (${Math.round(result.distance)}m)`, 'warning');
+                        document.getElementById('locationStatus').textContent = 'Outside Campus';
+                        document.getElementById('locationStatus').style.color = '#ffa500';
+                    }
+                } else {
+                    updateLocationStatus('Location verification failed', 'error');
+                }
+            } catch (error) {
+                console.error('Location verification error:', error);
+                updateLocationStatus('Backend error', 'error');
+            }
+        }
+
+        function updateLocationStatus(message, type) {
+            const locationDetails = document.getElementById('locationDetails');
+            locationDetails.textContent = message;
+            
+            const locationStatusCard = document.getElementById('locationStatusCard');
+            locationStatusCard.className = `location-status ${type}`;
+        }
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    } 
+                });
+                
+                videoStream = stream;
+                const video = document.getElementById('videoElement');
+                video.srcObject = stream;
+                
+                // Update UI
+                document.getElementById('startCameraBtn').disabled = true;
+                document.getElementById('stopCameraBtn').disabled = false;
+                document.getElementById('cameraStatus').textContent = 'Active';
+                document.getElementById('cameraStatus').style.color = '#00f5a0';
+                
+                showNotification('Camera started successfully', 'success');
+                
+                // Enable attendance button after camera is ready
+                setTimeout(() => {
+                    document.getElementById('markAttendanceBtn').disabled = false;
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Camera error:', error);
+                showNotification('Failed to access camera', 'error');
+                document.getElementById('cameraStatus').textContent = 'Error';
+                document.getElementById('cameraStatus').style.color = '#ff4757';
+            }
+        }
+
+        function stopCamera() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+                
+                const video = document.getElementById('videoElement');
+                video.srcObject = null;
+                
+                // Update UI
+                document.getElementById('startCameraBtn').disabled = false;
+                document.getElementById('stopCameraBtn').disabled = true;
+                document.getElementById('markAttendanceBtn').disabled = true;
+                document.getElementById('cameraStatus').textContent = 'Stopped';
+                document.getElementById('cameraStatus').style.color = '#b8bcc8';
+                
+                // Hide scanning line and recognition result
+                document.getElementById('scanningLine').style.display = 'none';
+                document.getElementById('recognitionResult').style.display = 'none';
+                
+                showNotification('Camera stopped', 'info');
+            }
+        }
+
+        async function markAttendance() {
+            if (isProcessing || !backendConnected) return;
+            
+            // Verify location first
+            if (!currentLocation) {
+                showNotification('Location not available', 'error');
+                return;
+            }
+            
+            isProcessing = true;
+            
+            // Show scanning animation
+            document.getElementById('scanningLine').style.display = 'block';
+            document.getElementById('markAttendanceBtn').disabled = true;
+            document.getElementById('markAttendanceBtn').innerHTML = '<div class="spinner"></div> Processing...';
+            
+            try {
+                // Capture image from video
+                const video = document.getElementById('videoElement');
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0);
+                
+                // Convert to base64
+                const imageData = canvas.toDataURL('image/jpeg');
+                
+                // First, recognize face
+                const recognitionResponse = await fetch(`${BACKEND_URL}/api/recognize-face`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: imageData
+                    })
+                });
+
+                const recognitionResult = await recognitionResponse.json();
+                
+                if (recognitionResult.success) {
+                    // Show recognition result
+                    showRecognitionResult(recognitionResult.student_name, true);
+                    
+                    // Mark attendance
+                    const attendanceResponse = await fetch(`${BACKEND_URL}/api/mark-attendance`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            student_id: recognitionResult.student_id,
+                            lat: currentLocation.lat,
+                            lng: currentLocation.lng,
+                            image: imageData
+                        })
+                    });
+
+                    const attendanceResult = await attendanceResponse.json();
+                    
+                    if (attendanceResult.success) {
+                        showNotification(`Attendance marked successfully! Status: ${attendanceResult.status}`, 'success');
+                        
+                        // Update stats and history
+                        loadAttendanceData();
+                        
+                        // Stop camera after successful attendance
+                        setTimeout(() => {
+                            stopCamera();
+                        }, 2000);
+                    } else {
+                        showNotification(`Failed to mark attendance: ${attendanceResult.error}`, 'error');
+                    }
+                } else {
+                    showRecognitionResult(recognitionResult.error, false);
+                    showNotification(`Face recognition failed: ${recognitionResult.error}`, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Attendance error:', error);
+                showNotification('Failed to mark attendance: ' + error.message, 'error');
+            } finally {
+                isProcessing = false;
+                document.getElementById('scanningLine').style.display = 'none';
+                document.getElementById('markAttendanceBtn').disabled = false;
+                document.getElementById('markAttendanceBtn').innerHTML = '<i class="fas fa-check-circle"></i> Mark Attendance';
+            }
+        }
+
+        function showRecognitionResult(message, success) {
+            const resultDiv = document.getElementById('recognitionResult');
+            const messageDiv = document.getElementById('recognitionMessage');
+            
+            resultDiv.className = `recognition-result ${success ? 'success' : 'error'}`;
+            messageDiv.textContent = message;
+            resultDiv.style.display = 'block';
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                resultDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        async function loadAttendanceData() {
+            if (!backendConnected) return;
+
+            try {
+                // Load stats
+                const statsResponse = await fetch(`${BACKEND_URL}/api/student-stats/STU001`);
+                const statsResult = await statsResponse.json();
+                
+                if (statsResult.success) {
+                    const stats = statsResult.stats;
+                    document.getElementById('totalDays').textContent = stats.total;
+                    document.getElementById('presentDays').textContent = stats.present;
+                    document.getElementById('lateDays').textContent = stats.late;
+                    document.getElementById('attendanceRate').textContent = stats.attendance_rate + '%';
+                }
+
+                // Load history
+                loadAttendanceHistory();
+                
+            } catch (error) {
+                console.error('Failed to load attendance data:', error);
+            }
+        }
+
+        async function loadAttendanceHistory() {
+            if (!backendConnected) return;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/attendance-history/STU001`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const historyList = document.getElementById('historyList');
+                    historyList.innerHTML = '';
+                    
+                    if (result.history.length === 0) {
+                        historyList.innerHTML = '<div class="history-item"><span>No attendance records found</span></div>';
+                        return;
+                    }
+                    
+                    result.history.forEach(record => {
+                        const item = document.createElement('div');
+                        item.className = 'history-item';
+                        
+                        const date = new Date(record.date + ' ' + record.time);
+                        const dateStr = date.toLocaleDateString();
+                        const timeStr = date.toLocaleTimeString('en-US', { 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                        });
+                        
+                        let statusClass = 'status-present';
+                        let statusText = 'Present';
+                        
+                        if (record.status === 'late') {
+                            statusClass = 'status-late';
+                            statusText = 'Late';
+                        } else if (record.status === 'absent') {
+                            statusClass = 'status-absent';
+                            statusText = 'Absent';
+                        }
+                        
+                        item.innerHTML = `
+                            <div>
+                                <div>${dateStr} at ${timeStr}</div>
+                                <div class="history-date">Face Recognition • ${record.verified ? 'Verified' : 'Pending'}</div>
+                            </div>
+                            <span class="history-status ${statusClass}">${statusText}</span>
+                        `;
+                        
+                        historyList.appendChild(item);
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load attendance history:', error);
+            }
+        }
+
+        function refreshHistory() {
+            loadAttendanceData();
+            showNotification('Attendance data refreshed', 'info');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existing = document.querySelector('.notification');
+            if (existing) {
+                existing.remove();
+            }
+            
+            // Create notification
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 4000);
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (videoStream) {
+                stopCamera();
+            }
+        });
+    </script>
+</body>
+</html>

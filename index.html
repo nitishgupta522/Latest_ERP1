@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institute Management System</title>
+    <meta name="theme-color" content="#22d3ee">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>CampusConnect</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-auth">
+                <button class="btn-login" onclick="showLoginModal()">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>Complete Institute Management Solution</h1>
+                <p>Streamline your educational institution with our comprehensive management system featuring attendance tracking, fee management, result publishing, and a 40+ module-rich education ERP to meet a spectrum of institution management requirements.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary" onclick="showLoginModal()">Get Started</button>
+                    <button class="btn-secondary" onclick="showDemo()">Watch Demo</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="hero-card">
+                    <i class="fas fa-users-cog"></i>
+                    <h3>Multi-Role Based Access</h3>
+                    <p>Admin, Faculty, Students & Parents</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoginModal()">&times;</span>
+            <div class="login-container">
+                <h2>Login to CampusConnect</h2>
+                <div class="role-selector">
+                    <button class="role-btn active" data-role="admin">
+                        <i class="fas fa-user-shield"></i>
+                        Admin
+                    </button>
+                    <button class="role-btn" data-role="faculty">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        Faculty
+                    </button>
+                    <button class="role-btn" data-role="student">
+                        <i class="fas fa-user-graduate"></i>
+                        Student
+                    </button>
+                    <button class="role-btn" data-role="parent">
+                        <i class="fas fa-users"></i>
+                        Parent
+                    </button>
+                </div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <input type="text" id="username" placeholder="Username/Email" required>
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="password" placeholder="Password" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <button type="submit" class="btn-login-submit">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Login
+                    </button>
+                </form>
+                <div class="login-footer">
+                    <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                    <a href="#" onclick="showRegistration()">New Registration</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal">  
+        <div class="modal-content registration-modal">
+            <div class="modal-header">
+                <h2>New Registration</h2>
+                <span class="close" onclick="closeRegistrationModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p class="modal-subtitle"><i class="fas fa-user-plus"></i> Create your account by selecting a role below. Fields marked * are required.</p>
+                <div class="registration-layout">
+                    <aside class="registration-side">
+                        <div class="side-card">
+                            <div class="side-card-title">
+                                <i class="fas fa-shield-alt"></i> Secure Registration
+                            </div>
+                            <p>Passwords stay in Firebase Auth. We create your role profile document in Firestore after a successful signup.</p>
+                            <div class="side-badges">
+                                <span class="side-badge">
+                                    <i class="fas fa-database"></i> Firestore Profile
+                                </span>
+                                <span class="side-badge">
+                                    <i class="fas fa-user-lock"></i> Role Based
+                                </span>
+                            </div>
+                            <ul class="side-bullets">
+                                <li>Admin, Faculty, Student and Parent profiles are stored in their own collections</li>
+                                <li>Required fields are validated before saving</li>
+                                <li>You can log in immediately after registration</li>
+                            </ul>
+                        </div>
+                    </aside>
+                    
+                    <div class="registration-main">
+                        <div class="registration-tabs">
+                            <button class="tab-btn" onclick="showRegistrationTab('admin')">
+                                <i class="fas fa-user-shield"></i> Admin
+                            </button>
+                            <button class="tab-btn active" onclick="showRegistrationTab('student')">
+                                <i class="fas fa-user-graduate"></i> Student
+                            </button>
+                            <button class="tab-btn" onclick="showRegistrationTab('faculty')">
+                                <i class="fas fa-chalkboard-teacher"></i> Faculty
+                            </button>
+                            <button class="tab-btn" onclick="showRegistrationTab('parent')">
+                                <i class="fas fa-users"></i> Parent
+                            </button>
+                        </div>
+
+                <!-- Student Registration Form -->
+                <div id="studentRegistration" class="registration-form active">
+                    <form id="studentForm" onsubmit="handleStudentRegistration(event)">
+                        <h3 class="section-title"><i class="fas fa-id-badge"></i> Personal Information</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>First Name *</label>
+                                <input type="text" id="studentFirstName" placeholder="Enter first name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name *</label>
+                                <input type="text" id="studentLastName" placeholder="Enter last name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" id="studentEmail" placeholder="name@example.com" required>
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone *</label>
+                                <input type="tel" id="studentPhone" placeholder="10-digit number" required>
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date of Birth *</label>
+                                <input type="date" id="studentDOB" required>
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Gender *</label>
+                                <select id="studentGender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <i class="fas fa-venus-mars"></i>
+                            </div>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-graduation-cap"></i> Program Details</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Program *</label>
+                                <select id="studentProgram" required>
+                                    <option value="">Select Program</option>
+                                    <option value="B.Tech">B.Tech</option>
+                                    <option value="M.Tech">M.Tech</option>
+                                    <option value="MBA">MBA</option>
+                                </select>
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Branch / Specialization *</label>
+                                <select id="studentBranch" required>
+                                    <option value="">Select Branch</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="CSE AI">CSE AI</option>
+                                    <option value="CSE AIML">CSE AIML</option>
+                                    <option value="Biotech">Biotech</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Electrical">Electrical</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Civil">Civil</option>
+                                    <option value="MBA General">MBA General</option>
+                                    <option value="M.Tech CSE">M.Tech CSE</option>
+                                    <option value="M.Tech Power">M.Tech Power</option>
+                                </select>
+                                <i class="fas fa-stream"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Year *</label>
+                                <select id="studentYear" required>
+                                    <option value="">Select Year</option>
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4">4th Year</option>
+                                </select>
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Semester *</label>
+                                <select id="studentSemester" required>
+                                    <option value="">Select Semester</option>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                                <i class="fas fa-book"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Roll Number *</label>
+                                <input type="text" id="studentRollNumber" placeholder="e.g., 2024XXX" required>
+                                <i class="fas fa-hashtag"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Section *</label>
+                                <select id="studentSection" required>
+                                    <option value="">Select Section</option>
+                                    <option value="A">Section A</option>
+                                    <option value="B">Section B</option>
+                                    <option value="C">Section C</option>
+                                </select>
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address *</label>
+                            <textarea id="studentAddress" rows="3" placeholder="House, Street, City" required></textarea>
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-lock"></i> Security</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" id="studentPassword" placeholder="Minimum 6 characters" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm Password *</label>
+                                <input type="password" id="studentConfirmPassword" placeholder="Re-enter password" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-register-submit">
+                            <i class="fas fa-user-plus"></i>
+                            Register as Student
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Admin Registration Form -->
+                <div id="adminRegistration" class="registration-form">
+                    <form id="adminForm" onsubmit="handleAdminRegistration(event)">
+                        <h3 class="section-title"><i class="fas fa-id-badge"></i> Administrator Details</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" id="adminFullName" placeholder="Enter full name" required>
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" id="adminEmail" placeholder="name@example.com" required>
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone *</label>
+                                <input type="tel" id="adminPhone" placeholder="10-digit number" required>
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address *</label>
+                            <textarea id="adminAddress" rows="3" placeholder="House, Street, City" required></textarea>
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-lock"></i> Security</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" id="adminPassword" placeholder="Minimum 6 characters" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm Password *</label>
+                                <input type="password" id="adminConfirmPassword" placeholder="Re-enter password" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-register-submit">
+                            <i class="fas fa-user-shield"></i>
+                            Register as Admin
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Faculty Registration Form -->
+                <div id="facultyRegistration" class="registration-form">
+                    <form id="facultyForm" onsubmit="handleFacultyRegistration(event)">
+                        <h3 class="section-title"><i class="fas fa-id-badge"></i> Personal Information</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>First Name *</label>
+                                <input type="text" id="facultyFirstName" placeholder="Enter first name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name *</label>
+                                <input type="text" id="facultyLastName" placeholder="Enter last name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" id="facultyEmail" placeholder="name@example.com" required>
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone *</label>
+                                <input type="tel" id="facultyPhone" placeholder="10-digit number" required>
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-briefcase"></i> Professional Details</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Department *</label>
+                                <select id="facultyDepartment" required>
+                                    <option value="">Select Department</option>
+                                    <option value="mathematics">Mathematics</option>
+                                    <option value="science">Science</option>
+                                    <option value="english">English</option>
+                                    <option value="social-studies">Social Studies</option>
+                                    <option value="computer-science">Computer Science</option>
+                                    <option value="physical-education">Physical Education</option>
+                                </select>
+                                <i class="fas fa-building"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Subject *</label>
+                                <input type="text" id="facultySubject" placeholder="Primary subject" required>
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Experience (Years) *</label>
+                                <input type="number" id="facultyExperience" min="0" placeholder="e.g., 5" required>
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address *</label>
+                            <textarea id="facultyAddress" rows="3" placeholder="House, Street, City" required></textarea>
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-lock"></i> Security</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" id="facultyPassword" placeholder="Minimum 6 characters" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm Password *</label>
+                                <input type="password" id="facultyConfirmPassword" placeholder="Re-enter password" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-register-submit">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            Register as Faculty
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Parent Registration Form -->
+                <div id="parentRegistration" class="registration-form">
+                    <form id="parentForm" onsubmit="handleParentRegistration(event)">
+                        <h3 class="section-title"><i class="fas fa-id-badge"></i> Personal Information</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>First Name *</label>
+                                <input type="text" id="parentFirstName" placeholder="Enter first name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name *</label>
+                                <input type="text" id="parentLastName" placeholder="Enter last name" required>
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" id="parentEmail" placeholder="name@example.com" required>
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone *</label>
+                                <input type="tel" id="parentPhone" placeholder="10-digit number" required>
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-user-friends"></i> Relationship</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Relationship *</label>
+                                <select id="parentRelationship" required>
+                                    <option value="">Select Relationship</option>
+                                    <option value="father">Father</option>
+                                    <option value="mother">Mother</option>
+                                    <option value="guardian">Guardian</option>
+                                </select>
+                                <i class="fas fa-handshake"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address *</label>
+                            <textarea id="parentAddress" rows="3" placeholder="House, Street, City" required></textarea>
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-lock"></i> Security</h3>
+                        <hr class="divider">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Password *</label>
+                                <input type="password" id="parentPassword" placeholder="Minimum 6 characters" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm Password *</label>
+                                <input type="password" id="parentConfirmPassword" placeholder="Re-enter password" required minlength="6">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-register-submit">
+                            <i class="fas fa-users"></i>
+                            Register as Parent
+                        </button>
+                    </form>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Success Modal -->
+    <div id="registrationSuccessModal" class="modal">
+        <div class="modal-content registration-success-modal">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-circle-check"></i>
+                    Registration Successful
+                </h2>
+                <span class="close" id="registrationSuccessCloseBtn">&times;</span>
+            </div>
+
+            <div class="modal-body registration-success-body">
+                <div class="registration-success-icon">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+
+                <p id="registrationSuccessSubtitle" class="registration-success-subtitle">
+                    Your account was created successfully.
+                </p>
+
+                <div class="registration-success-meta">
+                    <div class="meta-row">
+                        <span class="meta-label">Role</span>
+                        <span id="registrationSuccessRole" class="meta-value">—</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Email</span>
+                        <span id="registrationSuccessEmail" class="meta-value">—</span>
+                    </div>
+                </div>
+
+                <p id="registrationSuccessStatus" class="registration-success-status">
+                    Redirecting to your dashboard...
+                </p>
+
+                <div class="registration-success-actions">
+                    <button id="registrationSuccessContinueBtn" class="btn-primary" type="button">
+                        <i class="fas fa-arrow-right"></i>
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2>Comprehensive Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h3>Student Management</h3>
+                    <p>Complete student lifecycle management from admission to graduation</p>
+                    <ul>
+                        <li>Online admission process</li>
+                        <li>Student profiles & ID generation</li>
+                        <li>Academic progress tracking</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3>Attendance System</h3>
+                    <p>Smart attendance tracking with multiple input methods</p>
+                    <ul>
+                        <li>QR Code & RFID support</li>
+                        <li>Biometric integration</li>
+                        <li>Auto alerts to parents</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <h3>Fee Management</h3>
+                    <p>Complete financial management with online payment support</p>
+                    <ul>
+                        <li>Online fee payment</li>
+                        <li>Auto receipts & invoices</li>
+                        <li>Scholarship management</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Results & Analytics</h3>
+                    <p>Comprehensive examination and performance management</p>
+                    <ul>
+                        <li>Online exam support</li>
+                        <li>Auto grading system</li>
+                        <li>Performance analytics</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>Communication Hub</h3>
+                    <p>Seamless communication between all stakeholders</p>
+                    <ul>
+                        <li>Real-time messaging</li>
+                        <li>Push notifications</li>
+                        <li>Parent-teacher portal</li>
+                    </ul>
+                </div>
+
+                 <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>User-Friendly</h3>
+                    <p>Seamless communication between all stakeholders</p>
+                    <ul>
+                        <li>Simple and attractive user interface</li>
+                        <li>Enriched with modern, intuitive and easy-to-use</li>
+                        <li>Modern-GUI Components</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3>AI-POWERED</h3>
+                    <p>Enhances decision-making with automation and predictive insights</p>
+                    <ul>
+                        <li>Face Recognition System</li>
+                        <li>Performance-Based Analysis</li>
+                        <li>Get comprehensive and rich visualization reports</li>
+                    </ul>
+                </div>
+
+                 <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                    <h3>Improves parent experience</h3>
+                    <p>Elevates parent experience through unhindered communication</p>
+                    <ul>
+                        <li>Real-time student performance reports</li>
+                        <li>A dedicated parent portal </li>
+                        <li>Mobile app,and more.</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile Integration</h3>
+                    <p>Full mobile app support for all users</p>
+                    <ul>
+                        <li>Android apps</li>
+                        <li>Offline capability</li>
+                        <li>Real-time sync</li>
+                    </ul>
+                </div>
+            </div>
+            <div id="features-end" class="section-anchor"></div>
+        </div>
+    </section>
+
+    <!-- Quick Access Cards -->
+    <section class="quick-access">
+        <div class="container">
+            <h2>Quick Access</h2>
+            <div class="access-grid">
+                <div class="access-card" onclick="quickLogin('admin')">
+                    <i class="fas fa-user-shield"></i>
+                    <h3>Admin Dashboard</h3>
+                    <p>Complete system administration</p>
+                </div>
+                <div class="access-card" onclick="quickLogin('faculty')">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h3>Faculty Portal</h3>
+                    <p>Teaching & class management</p>
+                </div>
+                <div class="access-card" onclick="quickLogin('student')">
+                    <i class="fas fa-user-graduate"></i>
+                    <h3>Student Portal</h3>
+                    <p>Academics & activities</p>
+                </div>
+                <div class="access-card" onclick="quickLogin('parent')">
+                    <i class="fas fa-users"></i>
+                    <h3>Parent Portal</h3>
+                    <p>Track your child's progress</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-graduation-cap"></i>CampusConnect</h3>
+                    <p>CampusConnect helps automate and manage the entire campus operations, 
+                        administration and learning needs in a very effective way.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <ul>
+                        <li>Student Management</li>
+                        <li>Attendance Tracking</li>
+                        <li>Fee Management</li>
+                        <li>Result Publishing</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul>
+                        <li>Help Center</li>
+                        <li>Documentation</li>
+                        <li>Training</li>
+                        <li><a href="contact.html" class="footer-link">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 CampusConnect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts - Load with error handling -->
+    <script>
+        window.addEventListener('error', function(e) {
+            console.error('Script error:', e.error);
+        });
+    </script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-app-compat.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-auth-compat.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-firestore-compat.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-storage-compat.min.js"></script>
+    <script defer src="firebase-config.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="error-handler.js"></script>
+    <script defer src="auth.js"></script>
+    <script defer src="main.js"></script>
+</body>
+</html>

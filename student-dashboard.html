@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal -CampusConnect</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+    <div class="sidebar">
+        <div class="sidebar-header"><div class="logo"><i class="fas fa-user-graduate"></i><span>Student</span></div></div>
+        <div class="sidebar-menu">
+            <div class="menu-section">
+                <h3>Main</h3>
+                <a href="#" class="menu-item active" data-section="overview"><i class="fas fa-gauge"></i><span>Overview</span></a>
+                <a href="#" class="menu-item" data-section="attendance"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+                <a href="#" class="menu-item" data-section="assignments"><i class="fas fa-file-alt"></i><span>Assignments</span></a>
+                <a href="#" class="menu-item" data-section="timetable"><i class="fas fa-calendar-alt"></i><span>Timetable</span></a>
+                <a href="#" class="menu-item" data-section="results"><i class="fas fa-chart-line"></i><span>Results</span></a>
+                <a href="#" class="menu-item" data-section="fees"><i class="fas fa-rupee-sign"></i><span>Fees</span></a>
+                <a href="#" class="menu-item" data-section="upi"><i class="fas fa-qrcode"></i><span>Pay Fees</span></a>
+                <a href="#" class="menu-item" data-section="messages"><i class="fas fa-envelope"></i><span>Messages</span></a>
+            </div>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="top-header">
+            <div class="header-left">
+                <button class="sidebar-toggle"><i class="fas fa-bars"></i></button>
+                <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Search..."></div>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar"><img src="https://via.placeholder.com/40x40" alt="Student"></div>
+                    <div class="user-info"><span class="user-name" id="userName">Student User</span><span class="user-role">Student</span></div>
+                    <div class="user-dropdown"><button class="dropdown-toggle"><i class="fas fa-chevron-down"></i></button><div class="dropdown-menu"><a href="#" class="dropdown-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="dashboard-content">
+            <div id="overview-section" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-percentage"></i></div><div class="stat-info"><h3 id="attendance">92%</h3><p>Attendance</p></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-file-alt"></i></div><div class="stat-info"><h3 id="avgScore">85%</h3><p>Average Score</p></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-receipt"></i></div><div class="stat-info"><h3 id="feeStatus">Pending</h3><p>Fee Status</p></div></div>
+                </div>
+                <div class="quick-actions"><h2>Quick Actions</h2><div class="action-grid"><button class="action-card" onclick="navigateToSection('assignments')"><i class="fas fa-file-alt"></i><span>View Assignments</span></button><button class="action-card" onclick="navigateToSection('timetable')"><i class="fas fa-calendar-alt"></i><span>View Timetable</span></button><button class="action-card" onclick="navigateToSection('results')"><i class="fas fa-chart-line"></i><span>View Results</span></button></div></div>
+            </div>
+            <div id="attendance-section" class="content-section">
+                <div id="attendance-section-content">
+                    <!-- Student attendance will be loaded here -->
+                </div>
+            </div>
+            <div id="assignments-section" class="content-section">
+                <div class="section-header">
+                    <h2>My Assignments</h2>
+                    <div class="assignment-filters">
+                        <select id="studentAssignmentFilter" onchange="filterStudentAssignments()">
+                            <option value="">All Assignments</option>
+                            <option value="pending">Pending</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="graded">Graded</option>
+                        </select>
+                        <button class="btn-secondary" onclick="refreshAssignments()" style="margin-left: 10px;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div id="studentAssignmentsList" class="assignments-list">
+                    <!-- Student assignments will be loaded here -->
+                </div>
+            </div>
+            <div id="timetable-section" class="content-section">
+                <div class="section-header">
+                    <h2>Class Timetable</h2>
+                </div>
+                <div class="timetable-container">
+                    <div class="placeholder">Your timetable will be shown here.</div>
+                </div>
+            </div>
+            <div id="results-section" class="content-section">
+                <div class="section-header">
+                    <h2>Academic Results</h2>
+                </div>
+                <div class="results-container">
+                    <div class="placeholder">Your results will be shown here.</div>
+                </div>
+            </div>
+            <div id="fees-section" class="content-section">
+                <div class="section-header">
+                    <h2>Fee Management</h2>
+                </div>
+                <div class="fees-container">
+                    <div class="placeholder">Your fee details will be shown here.</div>
+                </div>
+            </div>
+            <div id="upi-section" class="content-section">
+                <div id="upi-section-content">
+                    <!-- UPI payment will be loaded here -->
+                </div>
+            </div>
+            <div id="messages-section" class="content-section">
+                <div class="section-header">
+                    <h2>Messages & Notifications</h2>
+                </div>
+                <div class="messages-container">
+                    <div class="placeholder">Messages coming soon.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignment Submission Modal -->
+    <div id="assignmentSubmissionModal" class="modal">
+        <div class="modal-content assignment-submission-modal">
+            <div class="modal-header">
+                <h3>Submit Assignment</h3>
+                <span class="close" onclick="closeAssignmentSubmissionModal()">&times;</span>
+            </div>
+            <form id="assignmentSubmissionForm" onsubmit="submitAssignment(event)">
+                <input type="hidden" id="submissionAssignmentId">
+                
+                <div class="assignment-info" id="submissionAssignmentInfo">
+                    <!-- Assignment details will be loaded here -->
+                </div>
+                
+                <div class="form-group">
+                    <label for="submissionFiles">Upload Your Work (PDF, JPG, PNG)</label>
+                    <input type="file" id="submissionFiles" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleSubmissionFileSelection(event)" required>
+                    <div id="submissionFilePreview" class="file-preview"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="submissionComments">Comments (Optional)</label>
+                    <textarea id="submissionComments" rows="3" placeholder="Any additional comments about your submission..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeAssignmentSubmissionModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Submit Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assignment Details Modal for Students -->
+    <div id="studentAssignmentDetailsModal" class="modal">
+        <div class="modal-content assignment-details-modal">
+            <div class="modal-header">
+                <h3>Assignment Details</h3>
+                <span class="close" onclick="closeStudentAssignmentDetailsModal()">&times;</span>
+            </div>
+            <div id="studentAssignmentDetailsContent">
+                <!-- Assignment details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-app-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-auth-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-firestore-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.0.0/firebase-storage-compat.min.js"></script>
+    
+    <!-- Core Modules -->
+    <script src="error-handler.js"></script>
+    <script src="performance-monitor.js"></script>
+    <script src="notification-manager.js"></script>
+    
+    <!-- Application Modules -->
+    <script src="firebase-config.js"></script>
+    <script src="auth.js"></script>
+    <script src="main.js"></script>
+    <script src="integration-bus.js"></script>
+    <script src="assignment-management.js"></script>
+    <script src="realtime-updates.js"></script>
+    <script src="global-functions.js"></script>
+    <script src="student-attendance.js"></script>
+    <script src="upi-scanner.js"></script>
+    <script src="ai-attendance-client.js"></script>
+    <script>
+    (function(){
+        const menuLinks = document.querySelectorAll('.menu-item');
+        menuLinks.forEach(l=>l.addEventListener('click',function(e){
+            e.preventDefault();
+            menuLinks.forEach(x=>x.classList.remove('active'));
+            this.classList.add('active');
+            const sec=this.getAttribute('data-section');
+            document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+            const el=document.getElementById(sec+'-section');
+            if(el) {
+                el.classList.add('active');
+                // Initialize modules when sections are clicked
+                if(sec === 'assignments' && window.assignmentManager) {
+                    console.log('Assignments section clicked, refreshing...');
+                    window.assignmentManager.refreshAssignments();
+                } else if(sec === 'attendance' && window.aiAttendanceManager) {
+                    console.log('AI Attendance section clicked, initializing...');
+                    window.aiAttendanceManager.init();
+                } else if(sec === 'upi' && window.upiScannerManager) {
+                    console.log('UPI section clicked, initializing...');
+                    window.upiScannerManager.init();
+                }
+            }
+        }));
+        document.querySelector('.sidebar-toggle').addEventListener('click',()=>{document.querySelector('.sidebar').classList.toggle('open')});
+        let currentUser = null;
+        if (window.Auth && typeof Auth.getCurrentUser === 'function') {
+            currentUser = Auth.getCurrentUser();
+        }
+        if (!currentUser) {
+            try { currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch (_) { currentUser = null; }
+        }
+        if (currentUser && document.getElementById('userName')) {
+            document.getElementById('userName').textContent = currentUser.fullName || currentUser.username || currentUser.displayName || 'Student User';
+        }
+    })();
+    </script>
+</body>
+</html>
+
